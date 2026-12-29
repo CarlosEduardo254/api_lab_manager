@@ -48,13 +48,14 @@ public class Usuario {
     private List<Frequencia> frequencia;
 
     @JsonIgnore
-    @OneToOne(mappedBy = "idSolicitante", cascade = CascadeType.REMOVE)
-    private Usuario_reserva_lab resevaUsuario;
+    @OneToMany(mappedBy = "idSolicitante", cascade = CascadeType.REMOVE) // Reservas associadas
+    private List<Usuario_reserva_lab> reservas;
 
     public Usuario(DTODadosUsuario usuarioDTO) {
         this.idUsuario = usuarioDTO.id();
         this.nomeUsuario = usuarioDTO.nome();
         this.tipo_usuario = usuarioDTO.tipo_usuario();
+        this.email = usuarioDTO.email();
     }
 
     public void setPublicacao(Publicacao publi){

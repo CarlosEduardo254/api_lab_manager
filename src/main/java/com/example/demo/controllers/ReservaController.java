@@ -35,25 +35,21 @@ public class ReservaController {
     @PostMapping
     @Transactional
     public ResponseEntity<?> criarReserva(@RequestBody @Valid DTOReservaLab dtoReservaLab, UriComponentsBuilder uriBuilder) {
-        try {
-            var reserva = laboratorioService.reservarLaboratorio(
-                    dtoReservaLab.id_lab_reservado(),
-                    dtoReservaLab.id_solicitante(),
-                    dtoReservaLab.data_inicio(),
-                    dtoReservaLab.data_fim(),
-                    dtoReservaLab.motivo_reserva(),
-                    dtoReservaLab.hora_inicio(),
-                    dtoReservaLab.hora_fim(),
-                    dtoReservaLab.lab_frequencia()
-            );
+        // Um conflito de horário lança IllegalStateException, que o TratamentoDeErros converte em 400
+        var reserva = laboratorioService.reservarLaboratorio(
+                dtoReservaLab.id_lab_reservado(),
+                dtoReservaLab.id_solicitante(),
+                dtoReservaLab.data_inicio(),
+                dtoReservaLab.data_fim(),
+                dtoReservaLab.motivo_reserva(),
+                dtoReservaLab.hora_inicio(),
+                dtoReservaLab.hora_fim(),
+                dtoReservaLab.lab_frequencia()
+        );
 
-            var uri = uriBuilder.path("/reserva-lab/{id_reserva}").buildAndExpand(reserva.getId_reserva()).toUri();
+        var uri = uriBuilder.path("/reserva-lab/{id_reserva}").buildAndExpand(reserva.getId_reserva()).toUri();
 
-            return ResponseEntity.created(uri).body(new DTOReservaLab(reserva));
-
-        } catch (IllegalStateException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+        return ResponseEntity.created(uri).body(new DTOReservaLab(reserva));
     }
 
 

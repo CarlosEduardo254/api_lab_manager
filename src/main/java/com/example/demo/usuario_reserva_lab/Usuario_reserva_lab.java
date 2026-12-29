@@ -49,7 +49,7 @@ public class Usuario_reserva_lab {
     private Laboratorio id_lab_reservado;
 
     @JsonBackReference
-    @OneToOne
+    @ManyToOne
     @JoinColumn(name = "id_solicitante", nullable = false)
     private Usuario idSolicitante;
 }

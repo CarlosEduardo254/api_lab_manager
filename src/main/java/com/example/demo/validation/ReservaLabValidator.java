@@ -12,10 +12,13 @@ public class ReservaLabValidator implements ConstraintValidator<ValidReservaLab,
 
     @Override
     public boolean isValid(DTOReservaLab reservaLab, ConstraintValidatorContext context) {
+        // No PUT os campos são opcionais: cada regra só vale quando os valores que ela compara foram enviados.
+        // O ReservaService confere o resultado junto com o que já está salvo.
+
         // Verifica se data_fim é depois ou igual a data_inicio
         LocalDate dataInicio = reservaLab.data_inicio();
         LocalDate dataFim = reservaLab.data_fim();
-        if (dataFim.isBefore(dataInicio)) {
+        if (dataInicio != null && dataFim != null && dataFim.isBefore(dataInicio)) {
             context.disableDefaultConstraintViolation();
             context.buildConstraintViolationWithTemplate("A data de término deve ser maior ou igual à data de início")
                     .addPropertyNode("data_fim")
@@ -26,7 +29,7 @@ public class ReservaLabValidator implements ConstraintValidator<ValidReservaLab,
         // Verifica se hora_fim é depois de hora_inicio
         LocalTime horaInicio = reservaLab.hora_inicio();
         LocalTime horaFim = reservaLab.hora_fim();
-        if (horaFim.isBefore(horaInicio)) {
+        if (horaInicio != null && horaFim != null && horaFim.isBefore(horaInicio)) {
             context.disableDefaultConstraintViolation();
             context.buildConstraintViolationWithTemplate("A hora de término deve ser depois da hora de início")
                     .addPropertyNode("hora_fim")
@@ -39,7 +42,7 @@ public class ReservaLabValidator implements ConstraintValidator<ValidReservaLab,
         LocalDate dataAtual = agora.toLocalDate();
         LocalTime horaValida = LocalTime.now().plusHours(1);
 
-        if (reservaLab.data_inicio().isEqual(dataAtual)) {
+        if (dataInicio != null && horaInicio != null && dataInicio.isEqual(dataAtual)) {
             // Se a reserva for para o dia atual ela deve ser feita com no mínimo uma hora de antecedência
             if(horaInicio.isBefore(horaValida)){
                 // Exceção
