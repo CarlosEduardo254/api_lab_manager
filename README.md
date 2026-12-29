@@ -178,7 +178,7 @@ Regras aplicadas:
 - as datas não podem estar no passado;
 - a data final não pode ser anterior à inicial, e a hora final não pode ser anterior à inicial;
 - reserva para o mesmo dia exige pelo menos 1 hora de antecedência;
-- na criação, não pode haver outra reserva do mesmo laboratório em data e horário sobrepostos.
+- não pode haver outra reserva do mesmo laboratório em data e horário sobrepostos, nem na criação nem na atualização.
 
 No `PUT`, envie o `id` e só os campos que quer mudar; as regras de data e hora valem para o período resultante. O solicitante e a data em que a reserva foi feita não mudam.
 
@@ -230,7 +230,6 @@ Nesta rota, `lab_frequencia` recebe o nome do aluno e `tipo_de_usua` a presença
 
 ## Limitações conhecidas
 
-- `PUT /reserva-lab` não verifica conflito de horário com outras reservas.
 - Um `POST` sem um campo obrigatório responde 500 em vez de 400.
 - Um `POST` em `/usuario` ou `/laboratorio` com o `id` de um registro existente sobrescreve esse registro.
 - O status do laboratório só é calculado quando a reserva é criada, e uma reserva que começa no próprio dia não o marca como `RESERVADO`.

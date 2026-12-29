@@ -14,14 +14,19 @@ public class ReservaService {
 
     final LaboratorioRepository laboratorioRepository;
 
+    final ReservaRepository reservaRepository;
+
     @Autowired
-    public ReservaService(LaboratorioRepository laboratorioRepository) {
+    public ReservaService(LaboratorioRepository laboratorioRepository, ReservaRepository reservaRepository) {
         this.laboratorioRepository = laboratorioRepository;
+        this.reservaRepository = reservaRepository;
     }
 
     public void atualizarInformacoes(Usuario_reserva_lab reservaLab, @Valid DTOReservaLab dtoReservaLab) {
         //reservaLab.setData_reserva(LocalDate.now()); QUANDO ATUALIZAR AS INFORMAÇÕES A DATA DA RESERVA DEVE MUDAR?
         validarPeriodo(reservaLab, dtoReservaLab);
+        // Antes de alterar a entidade, para a consulta enxergar só o que já está salvo
+        validarConflito(reservaLab, dtoReservaLab);
 
         if(dtoReservaLab.data_inicio() != null){
             reservaLab.setData_inicio(dtoReservaLab.data_inicio());
@@ -46,6 +51,28 @@ public class ReservaService {
             reservaLab.setId_lab_reservado(labNovo);
         }
 
+    }
+
+    // Recusa a atualização se o laboratório já tiver outra reserva no período resultante
+    private void validarConflito(Usuario_reserva_lab atual, DTOReservaLab novo) {
+        boolean mudouAgenda = novo.data_inicio() != null || novo.data_fim() != null
+                || novo.hora_inicio() != null || novo.hora_fim() != null
+                || novo.id_lab_reservado() != null;
+        if (!mudouAgenda) {
+            return;
+        }
+
+        var conflitantes = reservaRepository.findReservasConflitantes(
+                novo.id_lab_reservado() != null ? novo.id_lab_reservado() : atual.getId_lab_reservado().getId_lab(),
+                novo.data_inicio() != null ? novo.data_inicio() : atual.getData_inicio(),
+                novo.data_fim() != null ? novo.data_fim() : atual.getData_fim(),
+                novo.hora_inicio() != null ? novo.hora_inicio() : atual.getHora_inicio(),
+                novo.hora_fim() != null ? novo.hora_fim() : atual.getHora_fim());
+
+        // A própria reserva sempre se sobrepõe a si mesma, então não conta
+        if (conflitantes.stream().anyMatch(outra -> !outra.getId_reserva().equals(atual.getId_reserva()))) {
+            throw new IllegalStateException("O laboratório já está reservado nesse período.");
+        }
     }
 
     // Aplica as regras de data e hora ao período que a reserva terá depois da atualização
